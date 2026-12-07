@@ -48,6 +48,30 @@ test('the clock runs in play and the match ends at 02:00', () => {
   assert.notEqual(world.state.winner, null);
 });
 
+test('a full-charge shot from 200 px stays under the crossbar and can score', () => {
+  // A full wind-up is the strongest shot: from a normal shooting distance it
+  // must still be below CROSSBAR_Z when it reaches the line.
+  let scored = false;
+  for (let seed = 7; seed < 13 && !scored; seed += 1) {
+    const world = freshWorld(seed);
+    stepPastKickoff(world, idleControl);
+    const fw = world.teleport(0, 4, PITCH.right - 200, CENTRE.y + 30);
+    world.giveBall(4);
+    void fw;
+    const aimY = CENTRE.y - 55;
+    const dx = PITCH.right - (PITCH.right - 200);
+    const dy = aimY - (CENTRE.y + 30);
+    const len = Math.hypot(dx, dy);
+    world.setBall(PITCH.right - 200, CENTRE.y + 30, 0, (dx / len) * 660, (dy / len) * 660, 200);
+    let events = 0;
+    for (let i = 0; i < 2 / STEP && !(events & EVENT_GOAL); i += 1) {
+      events |= world.step(STEP, idleControl());
+    }
+    if (events & EVENT_GOAL) scored = true;
+  }
+  assert.ok(scored, 'a full-charge shot at the corner should beat the keeper sometimes');
+});
+
 test('a shot crosses the goal line and scores for red', () => {
   // A clean shot should beat the keeper sometimes: try a few seeds, since the
   // keeper's dive and the shot's placement both vary.

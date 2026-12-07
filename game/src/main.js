@@ -55,6 +55,7 @@ function runGame() {
   function startGame() {
     world.reset();
     world.state.demo = false;
+    input.clearShoot();
     accumulator = 0;
     screen = SCREENS.PLAY;
     announce('Playing. Ember Foxes kick off. Two minutes on the clock.');

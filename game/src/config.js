@@ -37,7 +37,7 @@ export const PASS_SPEED = 410;
 export const SHOT_BASE = 320;
 export const SHOT_EXTRA = 340;
 export const SHOT_CHARGE_TIME = 0.9;
-export const SHOT_LIFT = 270;
+export const SHOT_LIFT = 200;
 export const BALL_FRICTION = 380;
 export const BALL_GRAVITY = 900;
 export const PICKUP_SPEED = 320;
@@ -90,5 +90,3 @@ export const EVENT_WHISTLE = 8;
 export const EVENT_STEAL = 16;
 export const EVENT_THROWIN = 32;
 export const EVENT_SHOT = 64;
-
-export const BEST_KEY = 'backyard-cup-best';

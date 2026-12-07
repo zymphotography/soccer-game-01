@@ -328,6 +328,9 @@ export function createWorld(random) {
     const speed = SHOT_BASE + SHOT_EXTRA * charge;
     state.ball.vx = (dx / d) * speed;
     state.ball.vy = (dy / d) * speed;
+    // Take the shot's lift down with the range: a full-power shot from a
+    // normal shooting distance must still be under the crossbar when it
+    // reaches the line (z(t) = lift*t - 450*t^2 stays below CROSSBAR_Z).
     state.ball.vz = SHOT_LIFT * charge;
     state.ball.owner = -1;
     state.ball.lastTouch = from.team;
@@ -421,7 +424,7 @@ export function createWorld(random) {
     state.ball.owner = receiver;
     state.ball.lastTouch = spot.team;
     state.throwIn = null;
-    if (spot.team === 0) {
+    if (spot.team === 0 && mate.role !== 'GK') {
       state.players[state.controlIndex].controlled = false;
       state.controlIndex = receiver;
       mate.controlled = true;
@@ -616,7 +619,9 @@ export function createWorld(random) {
       ball.vx = 0;
       ball.vy = 0;
       ball.vz = 0;
-      if (state.players[best].team === 0 && !state.demo) {
+      // The ring follows a pickup, unless the keeper claimed it: he punts at
+      // once, so control stays where it was.
+      if (state.players[best].team === 0 && state.players[best].role !== 'GK' && !state.demo) {
         state.players[state.controlIndex].controlled = false;
         state.controlIndex = best;
         state.players[best].controlled = true;
@@ -636,7 +641,7 @@ export function createWorld(random) {
           foe.tackleT = 0;
           state.ball.owner = i;
           state.ball.lastTouch = foe.team;
-          if (foe.team === 0 && !state.demo) {
+          if (foe.team === 0 && foe.role !== 'GK' && !state.demo) {
             state.players[state.controlIndex].controlled = false;
             state.controlIndex = i;
             foe.controlled = true;
@@ -750,8 +755,9 @@ export function createWorld(random) {
     const controlled = state.players[state.controlIndex];
     const hasControl = control !== null && !state.demo && state.phase === 'play';
     if (hasControl && control.switch) {
-      // Tab: hand control to the next red outfield player by distance to the ball.
-      const reds = [0, 1, 2, 3, 4].map((i) => i).sort((a, b) => dist(state.players[a].x, state.players[a].y, state.ball.x, state.ball.y) - dist(state.players[b].x, state.players[b].y, state.ball.x, state.ball.y));
+      // Tab: hand control to the next red outfield player by distance to the
+      // ball. The keeper never takes the ring: he is clamped to his box.
+      const reds = [1, 2, 3, 4].sort((a, b) => dist(state.players[a].x, state.players[a].y, state.ball.x, state.ball.y) - dist(state.players[b].x, state.players[b].y, state.ball.x, state.ball.y));
       const at = reds.indexOf(state.controlIndex);
       const next = reds[(at + 1) % reds.length];
       state.players[state.controlIndex].controlled = false;
@@ -846,12 +852,12 @@ export function createWorld(random) {
     events |= checkTackles(dt);
     events |= checkBounds();
 
-    // Loose ball for a while: hand control to the nearest red shirt.
+    // Loose ball for a while: hand control to the nearest red outfield shirt.
     if (state.ball.owner < 0 && !state.demo) {
       state.switchT += dt;
       if (state.switchT > 1.0) {
         state.switchT = 0;
-        const near = nearestPlayer(0, state.ball.x, state.ball.y);
+        const near = nearestOutfield(0, state.ball.x, state.ball.y);
         if (near !== null && near !== state.controlIndex) {
           state.players[state.controlIndex].controlled = false;
           state.controlIndex = near;

@@ -98,6 +98,14 @@ export function createInput(canvas) {
       shootReleased = false;
       return released;
     },
+    // Forget any shot in progress: starting the game with Space must not
+    // also charge the kickoff shot.
+    clearShoot() {
+      shootHeld = false;
+      shootWasHeld = false;
+      shootReleased = false;
+      held.delete('Space');
+    },
     takeActions() {
       const actions = queued;
       queued = 0;
